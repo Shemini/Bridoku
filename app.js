@@ -5,6 +5,7 @@ import { CONTENT } from './content.js';
 import { DIFFICULTIES } from './engine.js';
 import { clueTokens, clueRefs, roomText, itemText, openingText, roomLabel } from './texts.js';
 import { tr, getLang, setLang, nextLang, LANGS } from './i18n.js';
+import { POINTS, casePoints, totalPoints, account, onAccount, initAccount, syncScores, onWeddingSite } from './score.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -233,6 +234,44 @@ function show(name) {
 }
 const placedCount = (g) => g.sol.filter((p) => p >= 0).length;
 
+// ---------------------------------------------------------- Puntos y cuenta
+const fmtPts = (n) => n.toLocaleString(getLang() === 'en' ? 'en-GB' : 'es-ES');
+function pointsChip() {
+  const on = account.state === 'ready' ? ' on' : '';
+  const n = totalPoints(stats);
+  const short = n >= 10000 ? (n / 1000).toLocaleString(getLang() === 'en' ? 'en-GB' : 'es-ES', { maximumFractionDigits: 1 }) + 'k' : fmtPts(n);
+  return `<button class="pts-btn${on}" data-act="points" aria-label="${tr('ptsTitle')}: ${fmtPts(n)}">⭐ ${short}</button>`;
+}
+function refreshPointsChip() {
+  const el = document.querySelector('#screen-home .pts-btn');
+  if (el) el.outerHTML = pointsChip();
+}
+function accountLine() {
+  const link = (txt) => `<a href="/cuenta">${txt}</a>`;
+  switch (account.state) {
+    case 'ready': return account.lastError ? tr('accError') : tr('accReady', { u: esc(account.username) });
+    case 'anon': return tr('accAnon', { link });
+    case 'unverified': return tr('accUnverified', { link });
+    case 'noprofile': return tr('accNoProfile', { link });
+    case 'pending': return tr('accPending', { link });
+    case 'loading': return tr('accLoading');
+    case 'old': return tr('accOld');
+    default: return onWeddingSite() ? tr('accLocal') : tr('accOffsite');
+  }
+}
+function openPoints() {
+  const rows = DIFF_KEYS.map((d) => {
+    const n = Object.entries(stats.solved).filter(([id, r]) => r.diff === d && casePoints(r) > 0 && id.includes(':D')).length;
+    return `<tr><td>${dName(d)}</td><td>${fmtPts(POINTS[d])}</td><td>× ${n}</td><td><b>${fmtPts(n * POINTS[d])}</b></td></tr>`;
+  }).join('');
+  openSheet(tr('ptsTitle'), `
+    <div class="pts-total">⭐ ${fmtPts(totalPoints(stats))}</div>
+    <p class="hint">${tr('ptsRules')}</p>
+    <table class="pts-table"><thead><tr><th>${tr('ptsDiff')}</th><th>${tr('ptsEach')}</th><th>${tr('ptsSolved')}</th><th>${tr('ptsSum')}</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="pts-acc">${accountLine()}</p>
+    <button class="btn" data-act="close-sheet">${tr('gotIt')}</button>`);
+}
+
 function renderHome() {
   const today = todayKey();
   const st = streak();
@@ -243,6 +282,7 @@ function renderHome() {
   const cur = LANGS.find((l) => l.id === getLang());
   $('#screen-home').innerHTML = `
   <button class="lang-btn" data-act="lang" aria-label="${tr('language')}: ${cur.name}">🌐 ${cur.label}</button>
+  ${pointsChip()}
   <div class="home">
     <div class="hero">
       <div class="eyebrow">${tr('eyebrow')}</div>
@@ -890,6 +930,9 @@ function doAccuse() {
     G.emp = G.emp.map((e, x) => (G.sol[x] >= 0 ? 0 : e));
     stats.solved[G.id] = { diff: puz.diff, time: G.time, hints: G.hints, checks: G.checks, wrong: G.wrong, at: Date.now(), kind: G.kind };
     saveStats(); saveGame();
+    if (casePoints(stats.solved[G.id]) > 0 && account.state === 'ready') {
+      syncScores().then((n) => { if (n > 0) toast(tr('ptsSaved'), 2400); else if (n < 0) toast(tr('accError'), 2600); });
+    }
     U.sel = -1;
     drawAll();
     buzz([30, 60, 30]);
@@ -916,7 +959,7 @@ function openVictory(again) {
     <div class="cast">${avatar(puz.persons[puz.murderer])}</div>
     <div class="big">${esc(tr('isMurderer', { n: pname(puz.murderer), f: CONTENT.charMap[puz.persons[puz.murderer]].g === 'f' }))}</div>
     <p>${esc(storyText())}</p>
-    ${G.hints || G.checks ? `<div class="assisted-note">${tr('assistedNote')}</div>` : ''}
+    ${G.hints || G.checks ? `<div class="assisted-note">${tr('assistedNote')}</div>` : `<div class="pts-won">${tr('ptsWon', { n: fmtPts(casePoints(stats.solved[G.id] || { diff: puz.diff })) })}</div>`}
     <div class="stats"><span class="tag brass">⏱ ${fmtTime(G.time)}</span><span class="tag">${tr('statHints', { n: G.hints })}</span><span class="tag">${tr('statChecks', { n: G.checks })}</span>${G.wrong ? `<span class="tag">${tr('statWrong', { n: G.wrong })}</span>` : ''}</div>
     <div class="stack">
       <button class="btn" data-act="share">${tr('share')}</button>
@@ -975,6 +1018,7 @@ document.addEventListener('click', (e) => {
     case 'fullscreen': return toggleFullscreen(false);
     case 'ios-install': return openIosInstall();
     case 'close-sheet': return closeSheet();
+    case 'points': return openPoints();
     case 'lang': {
       setLang(nextLang());
       const inSettings = sheetOpen();
@@ -1037,6 +1081,8 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 (async function init() {
   document.documentElement.lang = getLang();
   await probeSprites();
+  onAccount(() => { refreshPointsChip(); });
+  initAccount(() => stats);
   renderHome();
   show('home');
   // en iPhone (Safari), explicar una vez cómo jugar a pantalla completa

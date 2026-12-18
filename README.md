@@ -129,13 +129,21 @@ node tools/test.mjs 20          # 20 casos por nivel, verifica solución única
 node tools/show.mjs normal abc  # imprime un caso en texto
 ```
 
-## 6. Archivos
+## 6. Puntos y cuenta de la boda
+
+Cada caso resuelto **sin pistas ni revisiones** suma puntos: Fácil 100, Normal 250, Difícil 500 y Experto 1000. Las victorias asistidas no suman, y cada caso cuenta una sola vez. El total se ve en el botón ⭐ de la portada.
+
+Cuando el juego se abre dentro de la web de la boda (`mariaysabas.es/bridoku/`, donde está como submódulo), carga el `/auth.js` de la web para saber quién ha iniciado sesión y guarda sus casos con puntos en `users/{uid}/scores/bridoku` con `syncBridokuCases`. Los casos que se resolvieron antes de iniciar sesión se suben al entrar. Fuera de la web (Netlify, local) los puntos solo se cuentan en el dispositivo.
+
+## 7. Archivos
 
 ```
 index.html · style.css · app.js     interfaz y juego
 engine.js                           generador y solucionador
 texts.js                            redacción de las pistas
 content.js                          personajes, muebles, habitaciones
+i18n.js                             textos de la interfaz en español e inglés
+score.js                            puntos y cuenta de la web de la boda
 worker.js · sw.js                   generación en segundo plano · modo sin conexión
 manifest.webmanifest · icons/       instalación como app
 sprites/                            tus PNG
