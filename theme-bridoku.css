@@ -317,3 +317,11 @@ img.ui { width: 1em; height: 1em; display: inline-block; vertical-align: -0.12em
 .pts-btn { font-size: 12px; padding: 6px 8px; gap: 4px; }
 @media (max-width: 480px) { .hero .eyebrow { letter-spacing: .1em; } }
 @media (max-width: 340px) { .hero .eyebrow { visibility: hidden; } }
+/* Dentro de la web de la boda, el antetítulo es el enlace para volver a la web */
+.hero .site-back { display: inline-block; padding: 6px 6px 4px; margin: -6px 0 -4px; text-decoration: none; color: var(--brass);
+  border-bottom: 2px solid currentColor; visibility: visible; }
+.hero .site-back:active { opacity: .6; }
+/* Sección de instalar en "Cómo se juega" */
+.install .btn { margin: 4px 0 6px; }
+#install { scroll-margin-top: 12px; }
+.install-jump { display: block; margin: 0 0 10px; padding: 6px 0; font-weight: 700; }

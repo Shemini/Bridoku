@@ -285,7 +285,7 @@ function renderHome() {
   ${pointsChip()}
   <div class="home">
     <div class="hero">
-      <div class="eyebrow">${tr('eyebrow')}</div>
+      ${onWeddingSite() ? `<a class="eyebrow site-back" href="/">${tr('backSite')}</a>` : `<div class="eyebrow">${tr('eyebrow')}</div>`}
       <h1>${esc(CONTENT.GAME.title)}</h1>
       <div class="rule"></div>
       <p>${esc(tr('subtitle'))}</p>
@@ -382,6 +382,29 @@ function needsFsHint() {
   if (isIOS() && !isStandalone()) return `<button class="link" data-act="ios-install">${tr('fsBtn')}</button>`;
   return '';
 }
+// ---------------------------------------------------------- Instalar como app
+// Chrome/Edge (Android y ordenador) avisan de que se puede instalar: guardamos el aviso para
+// ofrecer un botón de un toque. En iPhone no existe: hay que explicar los pasos.
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; });
+window.addEventListener('appinstalled', () => { installEvt = null; toast(tr('instDone'), 2600); });
+function installHTML() {
+  const ua = navigator.userAgent;
+  let body;
+  if (isStandalone()) body = `<p>${tr('instAlready')}</p>`;
+  else if (installEvt) body = `<p>${tr('instOneTap')}</p><button class="btn" data-act="install">${tr('instBtn')}</button>`;
+  else if (isIOS()) body = tr('instIos', { chrome: /CriOS|FxiOS|EdgiOS/.test(ua), site: onWeddingSite() });
+  else if (/Android/i.test(ua)) body = tr('instAndroid', { site: onWeddingSite() });
+  else body = tr('instDesktop');
+  return `<h4 id="install">${tr('instTitle')}</h4><div class="install">${body}</div>`;
+}
+async function doInstall() {
+  if (!installEvt) return;
+  const e = installEvt;
+  e.prompt();
+  try { const r = await e.userChoice; if (r.outcome === 'accepted') { installEvt = null; closeSheet(); } } catch (err) { /* nada */ }
+}
+
 function openIosInstall() {
   const chrome = /CriOS|FxiOS|EdgiOS/.test(navigator.userAgent);
   openSheet(tr('iosTitle'), tr('iosBody', { chrome }) + `
@@ -982,7 +1005,8 @@ async function shareResult() {
 
 function openHowto() {
   const v = CONTENT.charMap[CONTENT.GAME.victim] ? CONTENT.charMap[CONTENT.GAME.victim].name : '';
-  openSheet(tr('howto'), tr('howtoBody', { v: esc(v), ic: { lapiz: uiImg('lapiz'), vacio: uiImg('vacio'), goma: uiImg('goma') } }) + `
+  const jump = isStandalone() ? '' : `<button class="link install-jump" data-act="install-jump">${tr('instJump')}</button>`;
+  openSheet(tr('howto'), jump + tr('howtoBody', { v: esc(v), ic: { lapiz: uiImg('lapiz'), vacio: uiImg('vacio'), goma: uiImg('goma') } }) + installHTML() + `
     <button class="btn" data-act="close-sheet">${tr('letsGo')}</button>`);
 }
 
@@ -1019,6 +1043,8 @@ document.addEventListener('click', (e) => {
     case 'ios-install': return openIosInstall();
     case 'close-sheet': return closeSheet();
     case 'points': return openPoints();
+    case 'install': return doInstall();
+    case 'install-jump': { const h = document.getElementById('install'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     case 'lang': {
       setLang(nextLang());
       const inSettings = sheetOpen();

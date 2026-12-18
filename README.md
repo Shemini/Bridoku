@@ -135,6 +135,8 @@ Cada caso resuelto **sin pistas ni revisiones** suma puntos: Fácil 100, Normal 
 
 Cuando el juego se abre dentro de la web de la boda (`mariaysabas.es/bridoku/`, donde está como submódulo), carga el `/auth.js` de la web para saber quién ha iniciado sesión y guarda sus casos con puntos en `users/{uid}/scores/bridoku` con `syncBridokuCases`. Los casos que se resolvieron antes de iniciar sesión se suben al entrar. Fuera de la web (Netlify, local) los puntos solo se cuentan en el dispositivo.
 
+Dentro de la web de la boda, el antetítulo de la portada («‹ Web de la boda») lleva de vuelta a `mariaysabas.es`. La app instalada abarca toda la web (`scope` del manifiesto en `../`), así que la web y el inicio de sesión de `/cuenta` se abren dentro de la propia app. «Cómo se juega» explica cómo instalarla según el móvil: botón de un toque en Chrome/Edge, pasos en iPhone y en otros navegadores.
+
 ## 7. Archivos
 
 ```

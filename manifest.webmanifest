@@ -4,7 +4,7 @@
   "description": "Rompecabezas de lógica en una boda: ¿quién mató al novio? Un caso nuevo cada día.",
   "lang": "es",
   "start_url": "./",
-  "scope": "./",
+  "scope": "../",
   "id": "./",
   "display": "standalone",
   "display_override": ["fullscreen", "standalone"],

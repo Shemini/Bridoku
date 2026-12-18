@@ -113,6 +113,31 @@ const STR = {
     pickSuspect: 'Elige a un sospechoso',
     wrongAccuse: ({ n }) => `❌ ${n} no estuvo a solas con la víctima`,
     story: ({ m, v, room }) => `${m} estuvo a solas con ${v} en ${room}.`,
+    backSite: '‹ Web de la boda',
+    instTitle: 'Instálalo como app',
+    instJump: '📲 Instálalo como app ↓',
+    instAlready: 'Ya estás jugando desde la app. ✓',
+    instOneTap: 'Ten Bridoku en tu pantalla de inicio: se abre a pantalla completa, sin barras del navegador, y funciona sin conexión.',
+    instBtn: '📲 Instalar Bridoku',
+    instDone: 'Bridoku instalado: ábrelo desde su icono',
+    instIos: ({ chrome, site }) => `
+    <p>Ten Bridoku en tu pantalla de inicio: se abre a pantalla completa, sin barras del navegador, y funciona sin conexión.</p>
+    <ol class="steps">
+      ${chrome
+        ? '<li>Toca <b>Compartir</b> <span class="ios-share" aria-hidden="true"></span> junto a la barra de direcciones.</li>'
+        : '<li>Toca <b>Compartir</b> <span class="ios-share" aria-hidden="true"></span> en Safari (si no lo ves, toca antes <b>···</b>).</li>'}
+      <li>Elige <b>Añadir a pantalla de inicio</b> (desliza la lista si no aparece).</li>
+      <li>Toca <b>Añadir</b> y abre Bridoku desde su icono.</li>
+    </ol>
+    <p class="hint">El iPhone guarda aparte lo que haces en la app: los casos empezados en el navegador no aparecerán allí${site ? ', y tendrás que iniciar sesión una vez desde la app (botón ⭐)' : ''}.</p>`,
+    instAndroid: ({ site }) => `
+    <p>Ten Bridoku en tu pantalla de inicio: se abre a pantalla completa y funciona sin conexión.</p>
+    <ol class="steps">
+      <li>Abre el menú del navegador (<b>⋮</b> arriba a la derecha, o <b>☰</b> abajo).</li>
+      <li>Elige <b>Instalar app</b> o <b>Añadir a pantalla de inicio</b>.</li>
+      <li>Abre Bridoku desde su icono.</li>
+    </ol>${site ? '<p class="hint">Si juegas con tu cuenta de la boda, la app la reconoce sola.</p>' : ''}`,
+    instDesktop: '<p>Bridoku se juega mejor en el móvil: abre esta misma página en tu teléfono y vuelve a esta sección para instalarlo. En el ordenador, Chrome y Edge también lo instalan con el icono ⊕ de la barra de direcciones.</p>',
     ptsTitle: 'Tus puntos', ptsDiff: 'Dificultad', ptsEach: 'Por caso', ptsSolved: 'Resueltos', ptsSum: 'Puntos',
     ptsRules: 'Cada caso resuelto <b>sin pistas ni revisiones</b> suma puntos: Fácil 100, Normal 250, Difícil 500 y Experto 1000. Las victorias con ayuda no suman. Cada caso cuenta una sola vez.',
     ptsWon: ({ n }) => `+${n} puntos`,
@@ -261,6 +286,31 @@ const STR = {
     pickSuspect: 'Pick a suspect',
     wrongAccuse: ({ n }) => `❌ ${n} wasn't alone with the victim`,
     story: ({ m, v, room }) => `${m} was alone with ${v} in ${room}.`,
+    backSite: '‹ Wedding website',
+    instTitle: 'Install it as an app',
+    instJump: '📲 Install it as an app ↓',
+    instAlready: "You're already playing in the app. ✓",
+    instOneTap: 'Put Bridoku on your home screen: it opens full screen, with no browser bars, and works offline.',
+    instBtn: '📲 Install Bridoku',
+    instDone: 'Bridoku installed: open it from its icon',
+    instIos: ({ chrome, site }) => `
+    <p>Put Bridoku on your home screen: it opens full screen, with no browser bars, and works offline.</p>
+    <ol class="steps">
+      ${chrome
+        ? '<li>Tap <b>Share</b> <span class="ios-share" aria-hidden="true"></span> next to the address bar.</li>'
+        : '<li>Tap <b>Share</b> <span class="ios-share" aria-hidden="true"></span> in Safari (if you don\'t see it, tap <b>···</b> first).</li>'}
+      <li>Choose <b>Add to Home Screen</b> (scroll the list if it isn't there).</li>
+      <li>Tap <b>Add</b> and open Bridoku from its icon.</li>
+    </ol>
+    <p class="hint">The iPhone keeps the app separate: cases started in the browser won't show up there${site ? ', and you\'ll need to log in once from the app (⭐ button)' : ''}.</p>`,
+    instAndroid: ({ site }) => `
+    <p>Put Bridoku on your home screen: it opens full screen and works offline.</p>
+    <ol class="steps">
+      <li>Open the browser menu (<b>⋮</b> top right, or <b>☰</b> at the bottom).</li>
+      <li>Choose <b>Install app</b> or <b>Add to Home screen</b>.</li>
+      <li>Open Bridoku from its icon.</li>
+    </ol>${site ? '<p class="hint">If you play with your wedding account, the app recognises it automatically.</p>' : ''}`,
+    instDesktop: '<p>Bridoku plays best on your phone: open this same page on it and come back to this section to install it. On a computer, Chrome and Edge can also install it with the ⊕ icon in the address bar.</p>',
     ptsTitle: 'Your points', ptsDiff: 'Difficulty', ptsEach: 'Per case', ptsSolved: 'Solved', ptsSum: 'Points',
     ptsRules: 'Each case solved <b>without hints or checks</b> earns points: Easy 100, Normal 250, Hard 500 and Expert 1,000. Wins with help earn nothing. Each case counts only once.',
     ptsWon: ({ n }) => `+${n} points`,
